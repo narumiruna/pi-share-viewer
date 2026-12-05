@@ -46,6 +46,8 @@ The pre-commit hook runs `./scripts/pre-commit.sh`. The script directly runs `bi
 
 Tests, type checks, and builds run separately in CI and the deployment workflow, not in the hook. `npm run check` runs read-only Biome checks across the build code, source, tests, and listed root configuration files. `npm ci` installs dependencies; the combined `npm run ci` script was removed.
 
+The `minimatch` override in `package.json` applies the security fix without downgrading the Pi coding agent. Remove it when the agent requires a patched version.
+
 HTML entries are in `src/index.html` and `src/session/index.html`; static assets are in `public/`. Open `/session/#<gist-id>` to view a session locally. Production output is in `dist/`. E2E tests use a local Pi export and mocked GitHub requests, not real Gists. The test configuration passes `--ozone-platform=wayland` in WSL. Automated browser tests cover Chromium. Physical touch devices, screen readers, Firefox, and Safari remain unverified.
 
 Optional acceptance review belongs to the project owner or tester: use the browser-test results and local captures to check those environments when needed. Record findings before claiming support; this review is not a prerequisite for the automated coding checks.
