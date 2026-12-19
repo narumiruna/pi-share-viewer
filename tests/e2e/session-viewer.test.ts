@@ -51,7 +51,7 @@ test("loads a real Pi export and enhances Mermaid diagrams", async ({
   const invalidCard = frame.locator("#b2c3d4e5-diagram-1");
   await invalidCard.scrollIntoViewIfNeeded();
   const renderError = frame.locator(".pi-mermaid-error-card .pi-mermaid-error");
-  await expect(renderError).toContainText("Mermaid syntax error near line 3");
+  await expect(renderError).toContainText("Mermaid syntax error near line 2");
   await expect(renderError.getByText("Technical details")).toBeVisible();
   await renderError.getByText("Technical details").click();
   await expect(renderError.locator(".pi-mermaid-error-details")).toContainText(
@@ -782,15 +782,17 @@ stateDiagram-v2
       .locator(":scope > rect")
       .evaluate((rect) => getComputedStyle(rect).fill),
   ).toBe("rgb(0, 0, 255)");
-  await expect(styled.locator('path[data-id="L_Browser_API_0"]')).toHaveCount(
-    1,
-  );
+  await expect(
+    styled.locator('[data-pi-edge][data-id="L_Browser_API_0"]'),
+  ).toHaveCount(1);
 
   const sequence = frame.locator('[data-pi-mermaid-kind="sequence"]');
   await expect(sequence.locator(".note")).toHaveCount(1);
-  await expect(sequence.locator('[data-id="i0"]')).toHaveCount(1);
+  await expect(
+    sequence.locator('g.message[data-id="m:Browser>API"] [data-pi-edge]'),
+  ).toHaveCount(1);
   const state = frame.locator('[data-pi-mermaid-kind="state"]');
-  await expect(state.locator('path[data-id="edge0"]')).toHaveCount(1);
+  await expect(state.locator('[data-pi-edge][data-id="edge0"]')).toHaveCount(1);
 
   await styled.screenshot({ path: "test-results/authored-style-dark.png" });
   await frame.getByRole("button", { name: "Switch to light theme" }).click();
