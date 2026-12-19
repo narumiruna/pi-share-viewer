@@ -316,7 +316,10 @@ function ensureAccessibleSvg(
   kind: string,
   diagramNumber: number,
 ): void {
-  if (!svg.hasAttribute("role")) svg.setAttribute("role", "graphics-document");
+  // An image role hides the interactive flowchart nodes from assistive technology.
+  if (kind === "flowchart" || !svg.hasAttribute("role")) {
+    svg.setAttribute("role", "graphics-document");
+  }
   if (!svg.querySelector("title")) {
     const title = document.createElementNS(
       "http://www.w3.org/2000/svg",

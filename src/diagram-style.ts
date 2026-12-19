@@ -23,13 +23,13 @@ const NODE_SELECTOR = [
 ].join(",");
 const EDGE_SELECTOR = [
   ".edgePath path",
-  "path.flowchart-link",
+  ".flowchart-link",
   "path.messageLine0",
   "path.messageLine1",
   "line.messageLine0",
   "line.messageLine1",
   "path.relation",
-  "path.transition",
+  ".transition",
 ].join(",");
 const BUILT_IN_NODE_CLASSES = new Set([
   "actor",
@@ -66,6 +66,14 @@ function hasAuthoredPresentation(node: Element): boolean {
   ) {
     return true;
   }
+  // Mermaid 13 uses variables for theme colors and literal SVG attributes for authored colors.
+  if (
+    node.querySelector(
+      '[fill]:not([fill^="var("]), [stroke]:not([stroke^="var("])',
+    )
+  ) {
+    return true;
+  }
   return [...node.querySelectorAll<HTMLElement>("[style]")].some((element) =>
     /(?:^|;)\s*(?:fill|stroke|color)\s*:/i.test(
       element.getAttribute("style") ?? "",
@@ -74,7 +82,6 @@ function hasAuthoredPresentation(node: Element): boolean {
 }
 
 function nodeTone(node: Element): Tone {
-  if (hasAuthoredPresentation(node)) return "neutral";
   if (node.querySelector("polygon")) return "amber";
 
   const identity =
@@ -126,10 +133,9 @@ export function decorateMermaidSvg(
     ? Array.from(svg.querySelectorAll<SVGElement>(NODE_SELECTOR))
     : [];
   for (const node of nodes) {
-    node.dataset.piTone = nodeTone(node);
-    node.dataset.piAuthoredStyle = hasAuthoredPresentation(node)
-      ? "true"
-      : "false";
+    const authored = hasAuthoredPresentation(node);
+    node.dataset.piTone = authored ? "neutral" : nodeTone(node);
+    node.dataset.piAuthoredStyle = String(authored);
   }
 
   const edges = polishSupported
@@ -147,6 +153,8 @@ export function decorateMermaidSvg(
 }
 
 function flowchartNodeId(node: Element): string | undefined {
+  const id = node.getAttribute("data-id");
+  if (id) return id;
   const marker = "-flowchart-";
   const markerIndex = node.id.indexOf(marker);
   if (markerIndex < 0) return undefined;

@@ -120,11 +120,15 @@ test("PNG export preserves explicit and wrapped label lines with real Mermaid", 
   const frame = page.frameLocator("#preview");
   await renderEntryDiagrams(frame, 1);
   const card = frame.locator("#a1b2c3d4-diagram-1");
-  await card.locator('g.node[id*="-flowchart-B-"]').click();
-  await expect(card.locator('path[data-id="L_A_B_D_0"]')).not.toHaveAttribute(
-    "data-pi-related",
-  );
-  await card.locator('g.node[id*="-flowchart-B-"]').click();
+  const nodeB = card.locator('g.node[data-id="B"]');
+  await nodeB.click();
+  await expect(
+    card.locator('[data-pi-edge][data-id="L_B_C_0"]'),
+  ).toHaveAttribute("data-pi-related", "true");
+  await expect(
+    card.locator('[data-pi-edge][data-id="L_A_B_D_0"]'),
+  ).not.toHaveAttribute("data-pi-related");
+  await nodeB.click();
   await frame.locator("body").evaluate(() => {
     const descriptor = Object.getOwnPropertyDescriptor(
       HTMLImageElement.prototype,
@@ -153,7 +157,7 @@ test("PNG export preserves explicit and wrapped label lines with real Mermaid", 
       "image/svg+xml",
     );
     const lines = (id: string) =>
-      [...svg.querySelectorAll(`g.node[id*="-flowchart-${id}-"] text`)].map(
+      [...svg.querySelectorAll(`g.node[data-id="${id}"] text tspan`)].map(
         (text) => ({
           text: text.textContent,
           y: Number(text.getAttribute("y")),
