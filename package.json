@@ -62,7 +62,7 @@
     "@radix-ui/react-toolbar": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.5.1",
     "katex": "^0.19.1",
-    "marked": "^18.4.2",
+    "marked": "^18.4.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
